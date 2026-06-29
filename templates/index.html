@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Resume Screener</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="sidebar">
+<h2>AI Resume Screener</h2>
+<p>Accessibility First</p>
+<nav class="nav-links">
+<a href="{{ url_for('home') }}">🏠 Screener</a>
+<a href="{{ url_for('analytics') }}">📈 Analytics</a>
+
+</nav>
+</div>
+
+<div class="main-content">
+<h1>🚀 AI Resume Screening Dashboard</h1>
+<p>Upload resumes, get instant ATS scores, and discover top talent.</p>
+
+<div class="feature-grid">
+<div class="feature">📊 Match Score</div>
+<div class="feature">🎯 Skill Gap Analysis</div>
+<div class="feature">🏆 Top Candidate Spotlight</div>
+<div class="feature">⚡ Fast Screening</div>
+</div>
+
+<form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" class="upload-form">
+<label for="job_role">Job Role</label><br>
+<select id="job_role" name="job_role" required>
+{% for role in roles %}
+<option value="{{ role }}" {% if job_role == role %}selected{% endif %}>{{ role }}</option>
+{% endfor %}
+</select>
+<br><br>
+
+<label for="resumes">Choose Resumes (PDF, multiple allowed)</label><br><br>
+<input id="resumes" type="file" name="resumes" accept="application/pdf" multiple required>
+<button type="submit">Analyze Resumes</button>
+</form>
+
+{% if top_candidate %}
+<div class="spotlight">
+<h2>🏆 Top Candidate Spotlight</h2>
+<p class="spotlight-name">{{ top_candidate.filename }}</p>
+<p class="spotlight-score">ATS Score: {{ top_candidate.score }}%</p>
+<p><strong>Matched skills:</strong> {{ top_candidate.matched | join(', ') if top_candidate.matched else 'None' }}</p>
+<p><strong>Missing skills:</strong> {{ top_candidate.missing | join(', ') if top_candidate.missing else 'None' }}</p>
+</div>
+{% endif %}
+
+{% if candidates %}
+<div class="results">
+<h2>Results for "{{ job_role }}" ({{ candidates | length }} resume{{ 's' if candidates|length != 1 else '' }})</h2>
+<p>Required skills: {{ required_skills | join(', ') }}</p>
+
+<table class="results-table">
+<thead>
+<tr>
+<th>Rank</th>
+<th>File</th>
+<th>ATS Score</th>
+<th>Matched Skills</th>
+<th>Missing Skills</th>
+<th>Recommended Courses</th>
+</tr>
+</thead>
+<tbody>
+{% for c in candidates %}
+<tr>
+<td>{{ loop.index }}</td>
+<td>{{ c.filename }}</td>
+<td><span class="score-badge score-{{ 'high' if c.score >= 70 else ('mid' if c.score >= 40 else 'low') }}">{{ c.score }}%</span></td>
+<td>{{ c.matched | join(', ') if c.matched else '—' }}</td>
+<td>{{ c.missing | join(', ') if c.missing else '—' }}</td>
+<td>{{ c.recommended_courses | join('; ') if c.recommended_courses else '—' }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endif %}
+
+</div>
+</body>
+</html>
